@@ -6,6 +6,10 @@ context:
   name: "gz-math"
   cxx_name: "libgz-math"
   python_name: "gz-math-python"
+  python_min: "3.12"
+  python_max: "3.13"
+  # osx-arm64
+  eigen_version: ">=3.0,<5"
 
 recipe:
   name: ${{ name }}
@@ -30,7 +34,7 @@ outputs:
     requirements:
       build:
         - ${{ compiler('c') }}
-        - ${{ stdlib('c') }}
+        #- ${{ stdlib('c') }}
         - ${{ compiler('cxx') }}
         - cmake
         - pkg-config
@@ -42,9 +46,9 @@ outputs:
       host:
         - libgz-cmake
         - libgz-utils
-        - eigen
+        - eigen ${{ eigen_version }}
       run:
-        - eigen
+        - eigen ${{ eigen_version }}
       run_exports:
         - ${{ pin_subpackage(cxx_name, upper_bound='x') }}
 
@@ -72,7 +76,7 @@ outputs:
     requirements:
       build:
         - ${{ compiler('c') }}
-        - ${{ stdlib('c') }}
+        #- ${{ stdlib('c') }}
         - ${{ compiler('cxx') }}
         - cmake
         - pkg-config
@@ -80,19 +84,19 @@ outputs:
         - if: build_platform != target_platform
           then:
             - cross-python_${{ target_platform }}
-            - python
+            - python >=${{ python_min }},<${{ python_max }}
             - pybind11
             - pybind11-abi
             - pytest
       host:
         - ${{ pin_subpackage(cxx_name, exact=true) }}
-        - python
+        - python >=${{ python_min }},<${{ python_max }}
         - pybind11
         - pybind11-abi
         - pytest
       run:
         - ${{ pin_subpackage(cxx_name, exact=true) }}
-        - python
+        - python >=${{ python_min }}
 
     tests:
       - python:
